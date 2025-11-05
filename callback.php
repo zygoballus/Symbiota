@@ -98,7 +98,7 @@ function getAccessToken() {
 				$body = [
 					'grant_type' => 'authorization_code',
 					'code' => $_REQUEST['code'],
-					'redirect_uri' => 'http://localhost:8000/callback.php',
+					'redirect_uri' => $GLOBUS_CALLBACK,
 					'code_verifier' => $_SESSION['code_verifier'],
 				];
 
