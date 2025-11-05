@@ -68,9 +68,9 @@ function base64url_encode($data) {
 }
 
 function getAccessToken() {
-	global $GLOBUS_CLIENT_ID, $GLOBUS_CLIENT_SECRET, $TOKEN_STAGE, $AUTHORIZE_STAGE;
+	global $GLOBUS_CLIENT_ID, $GLOBUS_CLIENT_SECRET, $TOKEN_STAGE, $AUTHORIZE_STAGE, $GLOBUS_CALLBACK;
 
-	if(isset($_SESSION['GLOBUS_ACCESS_TOKEN'])) {
+	if(isset($_SESSION['GLOBUS_ACCESS_TOKEN']) && $_SESSION['GLOBUS_ACCESS_TOKEN']) {
 		return $_SESSION['GLOBUS_ACCESS_TOKEN'];
 	}
 
@@ -85,7 +85,7 @@ function getAccessToken() {
 			'client_id' => $GLOBUS_CLIENT_ID,
 			'scope' => 'urn:globus:auth:scope:transfer.api.globus.org:all urn:globus:auth:scope:auth.globus.org:view_identities offline_access',
 			'state' => $_SESSION['oauth2_state'],
-			'redirect_uri' => 'http://localhost:8000/callback.php',
+			'redirect_uri' => $GLOBUS_CALLBACK,
 			'response_type' => 'code',
 			'code_challenge_method' => 'S256',
 			'code_challenge' => base64url_encode(hash('sha256', $_SESSION['code_verifier'], true))
