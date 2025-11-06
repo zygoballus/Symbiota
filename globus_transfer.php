@@ -1,10 +1,25 @@
 <?php
 include_once(__DIR__ . '/config/symbini.php');
 
-if(!isset($_SESSION['GLOBUS_ACCESS_TOKEN'])) {
-	echo '<div>No Access Token</div>';
+if(!isset($_SESSION['GLOBUS_ACCESS_TOKEN']) || ($_SESSION['GLOBUS_ACCESS_TOKEN']['error'] ?? false)) {
+	// echo '<div>No Access Token</div>';
+	echo '<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+			<title></title>
+			<link href="css/style.css" rel="stylesheet">
+		</head>
+		<body>	
+			<div style="background-color:red; color: white; padding:1rem;"> ' . $_SESSION['GLOBUS_ACCESS_TOKEN']['error'] . '</div>
+			<a href="/callback.php">Login</a>
+		</body>
+	</html>';
 	return;
 }
+
+var_dump($_SESSION['GLOBUS_ACCESS_TOKEN']);
 
 $AUTH_HEADER = 'Bearer ' .$_SESSION['GLOBUS_ACCESS_TOKEN']->other_tokens[0]->access_token;
 
@@ -81,13 +96,14 @@ function transfer_api($url, $options= []) {
 }
 
 // TODO (Logan) hook this up to unique media url database
-$files = [];
-if(count($files) > 0) {
-	$submission_id = get_submission_id();
-	$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
-
-	header('Content-Type: application/json');
-	echo $response;
-} else {
-	echo json_encode(['error' => 'no files provided']);
-}
+// $files = [];
+// if(count($files) > 0) {
+// 	$submission_id = get_submission_id();
+// 	$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
+//
+// 	header('Content-Type: application/json');
+// 	echo $response;
+// } else {
+// 	echo json_encode(['error' => 'no files provided']);
+// }
+?>

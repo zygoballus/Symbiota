@@ -70,9 +70,9 @@ function base64url_encode($data) {
 function getAccessToken() {
 	global $GLOBUS_CLIENT_ID, $GLOBUS_CLIENT_SECRET, $TOKEN_STAGE, $AUTHORIZE_STAGE, $GLOBUS_CALLBACK;
 
-	if(isset($_SESSION['GLOBUS_ACCESS_TOKEN']) && $_SESSION['GLOBUS_ACCESS_TOKEN']) {
-		return $_SESSION['GLOBUS_ACCESS_TOKEN'];
-	}
+	// if(isset($_SESSION['GLOBUS_ACCESS_TOKEN']) && $_SESSION['GLOBUS_ACCESS_TOKEN']) {
+	// 	return $_SESSION['GLOBUS_ACCESS_TOKEN'];
+	// }
 
 	$stage = $_SESSION['globus_oauth_stage'] ?? $AUTHORIZE_STAGE;
 	$globus_auth = $_SESSION['GLOBUS_CLIENT_AUTH'] ?? $AUTHORIZE_STAGE;
@@ -103,18 +103,22 @@ function getAccessToken() {
 				];
 
 				$_SESSION['GLOBUS_ACCESS_TOKEN'] = get_access_token($body);
-
-				return $_SESSION['GLOBUS_ACCESS_TOKEN'];
 			} else {
-				return [
+				$_SESSION['GLOBUS_ACCESS_TOKEN'] = [
 					'error' => 'Request state does not match server state',
 					'expected' => $_SESSION['oauth2_state'],
 					'received' => $_REQUEST['state'] ?? null,
 				];
 			}
 		} finally {
+			if(isset($_SERVER['HTTP_REFERER'])) {
+				header('location: ' . $_SERVER['HTTP_REFERER']);
+			}
+
 			$_SESSION['globus_oauth_stage'] = null;
 		}
+
+		return $_SESSION['GLOBUS_ACCESS_TOKEN'];
 	} else {
 		$_SESSION['globus_oauth_stage'] = null;
 		return [
