@@ -113,13 +113,18 @@ $files = [];
 		header('Content-Type: application/json');
 		echo $response;
 	else:
-		$src_files = list_files($BIOKIC, $SRC_PATH);
-		$dest_files = list_files($KU, $DEST_PATH);
+		$src_files = json_decode(list_files($BIOKIC, $SRC_PATH));
+		$dest_files = json_decode(list_files($KU, $DEST_PATH));
 		echo 'Src:<br/>';
-		var_dump($src_files);
-		echo '<br/>Dest: <br/>';
-		var_dump($dest_files);
-		echo json_encode(['error' => 'no files provided']);
+		foreach($src_files['DATA'] as $file) {
+			var_dump($file['name'], $file['DATA_TYPE']);
+		}
+
+		echo 'Dest: <br/>';
+		foreach($dest_files['DATA'] as $file) {
+			var_dump($file['name'], $file['DATA_TYPE']);
+		}
+		//echo json_encode(['error' => 'no files provided']);
 	endif ?>	
 
 	</body>
