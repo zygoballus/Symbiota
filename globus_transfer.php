@@ -1,30 +1,7 @@
-<?php
+<?php global $SERVER_ROOT;
 include_once(__DIR__ . '/config/symbini.php');
 
 $token = $_SESSION['GLOBUS_ACCESS_TOKEN'] ?? false;
-
-if(!$token || (is_array($token) && isset($token['error']))) {
-        // echo '<div>No Access Token</div>';
-        echo '<!DOCTYPE html>
-        <html lang="en">
-                <head>
-                        <meta charset="UTF-8">
-                        <meta name="viewport" content="width=device-width, initial-scale=1">
-                        <title></title>
-                        <link href="css/style.css" rel="stylesheet">
-                </head>
-                <body>';
-        if(is_array($token) && isset($token['error'])) {
-                echo '<div style="background-color:red; color: white; padding:1rem;"> ' . $token['error'] . '</div>';
-        }
-
-        echo '<a href="'. $GLOBALS['CLIENT_ROOT'] . '/callback.php">Login</a></body></html>';
-        return;
-}
-
-$AUTH_HEADER = 'Bearer ' .$_SESSION['GLOBUS_ACCESS_TOKEN']->other_tokens[0]->access_token;
-
-$BASE_URL = 'https://transfer.api.globusonline.org/v0.10';
 
 $KU = '67d70bc9-c47a-4583-8a56-5edc02d263ec';
 $BIOKIC = '41e1992f-2c60-40cd-ae74-918c51f3222d';
@@ -72,7 +49,10 @@ function list_files($collection_id, $path = null) {
 }
 
 function transfer_api($url, $options= []) {
-	global $BASE_URL, $AUTH_HEADER;
+	$BASE_URL = 'https://transfer.api.globusonline.org/v0.10';
+	$AUTH_HEADER = 'Bearer ' . $_SESSION['GLOBUS_ACCESS_TOKEN']
+		->other_tokens[0]
+		->access_token;
 
 	$ch = curl_init();
 
@@ -96,14 +76,41 @@ function transfer_api($url, $options= []) {
 }
 
 // TODO (Logan) hook this up to unique media url database
-// $files = [];
-// if(count($files) > 0) {
-// 	$submission_id = get_submission_id();
-// 	$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
-//
-// 	header('Content-Type: application/json');
-// 	echo $response;
-// } else {
-// 	echo json_encode(['error' => 'no files provided']);
-// }
+$files = [];
+
 ?>
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title></title>
+		<link href="css/style.css" rel="stylesheet">
+		<?php include_once($SERVER_ROOT . '/includes/head.php') ?>
+	</head>
+	<body>
+	<?php if(!$token || (is_array($token) && isset($token['error']))): ?>
+		<?php if(is_array($token) && isset($token['error'])): ?>
+		<div style="background-color:red; color: white; padding:1rem;">
+			<?= $token['error']?>
+		</div>
+		<?php endif ?>	
+
+		<div style="display:flex; justify-content: center; align-items:center; height:100vh;">
+		<form action="<?= $GLOBALS['CLIENT_ROOT'] . '/callback.php' ?>">
+			<h2>Globus Media Transfer Tool</h2>
+			<button style="margin: auto;" class="button" type="submit">Globus Login Required</button>
+		</form>
+		</div>
+	<?php elseif(count($files) > 0):
+		$submission_id = get_submission_id();
+		$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
+
+		header('Content-Type: application/json');
+		echo $response;
+	else:
+		echo json_encode(['error' => 'no files provided']);
+	endif ?>	
+
+	</body>
+</html>
