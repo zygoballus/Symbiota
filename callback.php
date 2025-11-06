@@ -80,6 +80,7 @@ function getAccessToken() {
 	if($stage == $AUTHORIZE_STAGE) {
 		$_SESSION['oauth2_state'] = uniqid();
 		$_SESSION['code_verifier'] = generatePKCECodeVerifier();
+		$_SESSION['globus_access_requester'] = $_SERVER['HTTP_REFERER'];
 
 		$config = [
 			'client_id' => $GLOBUS_CLIENT_ID,
@@ -111,8 +112,10 @@ function getAccessToken() {
 				];
 			}
 		} finally {
-			if(isset($_SERVER['HTTP_REFERER'])) {
-				header('location: ' . $_SERVER['HTTP_REFERER']);
+			if(isset($_SESSION['globus_access_requester'])) {
+				$referer = $_SESSION['globus_access_requester'];
+				$_SESSION['globus_access_requester'] = null;
+				header('location: ' . $referer);
 			}
 
 			$_SESSION['globus_oauth_stage'] = null;
