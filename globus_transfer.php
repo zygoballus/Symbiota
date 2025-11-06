@@ -1,28 +1,28 @@
 <?php
 include_once(__DIR__ . '/config/symbini.php');
 
-if(!isset($_SESSION['GLOBUS_ACCESS_TOKEN']) || ($_SESSION['GLOBUS_ACCESS_TOKEN']['error'] ?? false)) {
-	// echo '<div>No Access Token</div>';
-	echo '<!DOCTYPE html>
-	<html lang="en">
-		<head>
-			<meta charset="UTF-8">
-			<meta name="viewport" content="width=device-width, initial-scale=1">
-			<title></title>
-			<link href="css/style.css" rel="stylesheet">
-		</head>
-		<body>	
-			<div style="background-color:red; color: white; padding:1rem;"> ' . $_SESSION['GLOBUS_ACCESS_TOKEN']['error'] . '</div>
-			<a href="/callback.php">Login</a>
-		</body>
-	</html>';
-	return;
+$token = $_SESSION['GLOBUS_ACCESS_TOKEN'] ?? false;
+
+if(!$token || (is_array($token) && isset($token['error']))) {
+        // echo '<div>No Access Token</div>';
+        echo '<!DOCTYPE html>
+        <html lang="en">
+                <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1">
+                        <title></title>
+                        <link href="css/style.css" rel="stylesheet">
+                </head>
+                <body>';
+        if(is_array($token) && isset($token['error'])) {
+                echo '<div style="background-color:red; color: white; padding:1rem;"> ' . $token['error'] . '</div>';
+        }
+
+        echo '<a href="'. $GLOBALS['CLIENT_ROOT'] . '/callback.php">Login</a></body></html>';
+        return;
 }
 
-var_dump($_SESSION['GLOBUS_ACCESS_TOKEN']);
-
 $AUTH_HEADER = 'Bearer ' .$_SESSION['GLOBUS_ACCESS_TOKEN']->other_tokens[0]->access_token;
-
 
 $BASE_URL = 'https://transfer.api.globusonline.org/v0.10';
 
