@@ -140,6 +140,12 @@ $transfer_queue = [];
 		}
 
 		$transferedCount = count($already_transfered);
+
+		if($_POST['queue']) {
+			$submission_id = get_submission_id();
+			$response = transfer_files($BIOKIC, $KU, $submission_id, $transfer_queue[0]);
+			var_dump($response, $transfer_queue[0]);
+		}
 		?>
 
 		<div style="display:flex; justify-content: center; align-items:center; height:100vh;">
@@ -165,6 +171,7 @@ $transfer_queue = [];
 					</div>
 				</div>
 			</div>
+			<input type="hidden" name="queue" value="1"/>
 			<button style="margin: auto;" class="button" type="submit">Add <?= count($transfer_queue)?> files to Transfer Queue</button>
 		</form>
 		</div>
