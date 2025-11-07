@@ -81,6 +81,7 @@ function transfer_api($url, $options= []) {
 
 // TODO (Logan) hook this up to unique media url database
 $files = [];
+$transfer_queue = [];
 
 ?>
 <!DOCTYPE html>
@@ -113,17 +114,35 @@ $files = [];
 		header('Content-Type: application/json');
 		echo $response;
 	else:
-		//$src_files = json_decode(list_files($BIOKIC, ['path' => $SRC_PATH, 'filter' => 'name:~*.tar']));
+		$src_files = json_decode(list_files($BIOKIC, ['path' => $SRC_PATH, 'filter' => 'name:~*.tar']));
 		$dest_files = json_decode(list_files($KU, ['path' => $DEST_PATH, 'filter' => 'name:~*.tar']));
-		//echo 'Src:<br/>';
-		//foreach($src_files->DATA as $file) {
-			//var_dump($file);
-		//}
 
-		echo 'Dest: <br/>';
+		$already_transfered = [];
+		$b_transfered = 0;
+		$b_needs_transfer = 0;
 		foreach($dest_files->DATA as $file) {
-			var_dump($file->name);
+			$already_transfered[$file->name] = $file->size;
+			$b_transfered += $file->size;
 		}
+
+		echo 'Src:<br/>';
+		foreach($src_files->DATA as $file) {
+			if(array_key_exists($file->name, $already_transfered)) {
+				$transfer_queue[] =	 $file;
+				$b_needs_transfer += $file->size;
+			}
+		}
+
+		echo '<pre>';
+		echo 'Files Transfered: ' . count($already_transfered) . '<br/>';
+		echo 'Bytes Transfered: ' . count($b_transfered). '<br/>';
+		echo '</pre><br>';
+
+		echo '<pre>';
+		echo 'Files Left: ' . count($transfer_queue) . '<br/>';
+		echo 'Bytes Transfered: ' . count($b_needs_transfer). '<br/>';
+		echo '</pre><br>';
+
 		//echo json_encode(['error' => 'no files provided']);
 	endif ?>	
 
