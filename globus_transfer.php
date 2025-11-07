@@ -135,12 +135,12 @@ $transfer_queue = [];
 
 		echo '<pre>';
 		echo 'Files Transfered: ' . count($already_transfered) . '<br/>';
-		echo 'Bytes Transfered: ' . count($b_transfered). '<br/>';
+		echo 'Bytes Transfered: ' . $b_transfered. '<br/>';
 		echo '</pre><br>';
 
 		echo '<pre>';
 		echo 'Files Left: ' . count($transfer_queue) . '<br/>';
-		echo 'Bytes Transfered: ' . count($b_needs_transfer). '<br/>';
+		echo 'Bytes Transfered: ' . $b_needs_transfer . '<br/>';
 		echo '</pre><br>';
 
 		//echo json_encode(['error' => 'no files provided']);
