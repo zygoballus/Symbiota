@@ -132,7 +132,7 @@ $transfer_queue = [];
 		}
 
 		foreach($src_files->DATA as $file) {
-			if(array_key_exists($file->name, $already_transfered)) {
+			if(!array_key_exists($file->name, $already_transfered)) {
 				$transfer_queue[] =	 $file;
 			}
 
