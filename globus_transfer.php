@@ -5,10 +5,10 @@ $token = $_SESSION['GLOBUS_ACCESS_TOKEN'] ?? false;
 
 // $KU = '67d70bc9-c47a-4583-8a56-5edc02d263ec';
 $KU = 'da7a1e0e-98bf-422b-a35b-eb52dcacb8e3';
-$DEST_PATH = '/media/from_asu/';
+$DEST_PATH = '/media/from_asu/*.tars';
 // $BIOKIC = '41e1992f-2c60-40cd-ae74-918c51f3222d';
 $BIOKIC = '75fa2ad1-ff09-49ea-97f0-7148ff0f1a16';
-$SRC_PATH = '/output/tars/';
+$SRC_PATH = '/output/tars/*.tars';
 
 function transfer_files(string $source, string $destination, $submission_id, $files) {
 	$transfer_body = [
@@ -40,11 +40,11 @@ function get_submission_id() {
 	}
 }
 
-function list_files($collection_id, $path = null) {
+function list_files($collection_id, array $params =	[]) {
 	$url = '/operation/endpoint/' . $collection_id . '/ls';
 
-	if($path) {
-		$url .= '?path=' . $path;
+	if(!empty($params)) {
+		$url .= '?' . http_build_query($params);
 	}
 
 	return transfer_api($url, [
@@ -113,12 +113,12 @@ $files = [];
 		header('Content-Type: application/json');
 		echo $response;
 	else:
-		$src_files = json_decode(list_files($BIOKIC, $SRC_PATH));
-		$dest_files = json_decode(list_files($KU, $DEST_PATH));
-		echo 'Src:<br/>';
-		foreach($src_files->DATA as $file) {
-			var_dump($file);
-		}
+		//$src_files = json_decode(list_files($BIOKIC, ['path' => $SRC_PATH, 'filter' => 'name:~*.tar']));
+		$dest_files = json_decode(list_files($KU, ['path' => $DEST_PATH, 'filter' => 'name:~*.tar']));
+		//echo 'Src:<br/>';
+		//foreach($src_files->DATA as $file) {
+			//var_dump($file);
+		//}
 
 		echo 'Dest: <br/>';
 		foreach($dest_files->DATA as $file) {
