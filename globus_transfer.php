@@ -5,10 +5,10 @@ $token = $_SESSION['GLOBUS_ACCESS_TOKEN'] ?? false;
 
 // $KU = '67d70bc9-c47a-4583-8a56-5edc02d263ec';
 $KU = 'da7a1e0e-98bf-422b-a35b-eb52dcacb8e3';
-$DEST_PATH = '/media/from_asu/*.tars';
+$DEST_PATH = '/media/from_asu/';
 // $BIOKIC = '41e1992f-2c60-40cd-ae74-918c51f3222d';
 $BIOKIC = '75fa2ad1-ff09-49ea-97f0-7148ff0f1a16';
-$SRC_PATH = '/output/tars/*.tars';
+$SRC_PATH = '/output/tars/';
 
 function transfer_files(string $source, string $destination, $submission_id, $files) {
 	$transfer_body = [
