@@ -107,44 +107,67 @@ $transfer_queue = [];
 			<button style="margin: auto;" class="button" type="submit">Globus Login Required</button>
 		</form>
 		</div>
-	<?php elseif(count($files) > 0):
+	<?php elseif(count($files) > 0): ?>
+		<?php
 		$submission_id = get_submission_id();
 		$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
 
 		header('Content-Type: application/json');
 		echo $response;
-	else:
+		?>
+	<?php else: ?>
+		<?php
 		$src_files = json_decode(list_files($BIOKIC, ['path' => $SRC_PATH, 'filter' => 'name:~*.tar']));
 		$dest_files = json_decode(list_files($KU, ['path' => $DEST_PATH, 'filter' => 'name:~*.tar']));
 
 		$already_transfered = [];
-		$b_transfered = 0;
-		$b_needs_transfer = 0;
+		$bytesTransfered = 0;
+
+		$totalFileCount = count($src_files->DATA);
+		$totalBytes = 0;
+
 		foreach($dest_files->DATA as $file) {
 			$already_transfered[$file->name] = $file->size;
-			$b_transfered += $file->size;
+			$bytesTransfered += $file->size;
 		}
 
-		echo 'Src:<br/>';
 		foreach($src_files->DATA as $file) {
 			if(array_key_exists($file->name, $already_transfered)) {
 				$transfer_queue[] =	 $file;
-				$b_needs_transfer += $file->size;
 			}
+
+			$totalBytes += $file->size;
 		}
 
-		echo '<pre>';
-		echo 'Files Transfered: ' . count($already_transfered) . '<br/>';
-		echo 'Bytes Transfered: ' . $b_transfered. '<br/>';
-		echo '</pre><br>';
+		$transferedCount = count($already_transfered);
+		?>
 
-		echo '<pre>';
-		echo 'Files Left: ' . count($transfer_queue) . '<br/>';
-		echo 'Bytes Transfered: ' . $b_needs_transfer . '<br/>';
-		echo '</pre><br>';
+		<div style="display:flex; justify-content: center; align-items:center; height:100vh;">
+		<form action="<?= $GLOBALS['CLIENT_ROOT'] . '/callback.php' ?>">
+			<h2>Globus Media Transfer Tool</h2>
 
-		//echo json_encode(['error' => 'no files provided']);
-	endif ?>	
+			<h3>Files Transfered</h3>
+			<div>
+				<div style="position:relative; height:2rem; background-color: lightgrey">
+					<div style="position:absolute;height:2rem;background-color: var(--bright-color); width: <?= intval(($transferedCount/$totalFileCount)  * 100) ?>%;"></div>
+					<div style="position:absolute;z-index:1; display:flex;width:100%;height:100%;justify-content:center;align-items:center;">
+						<div><?= $transferedCount?>/<?= $totalFileCount ?> Files</div>
+					</div>
+				</div>
+			</div>
 
+			<h3>Bytes Transfered</h3>
+			<div style="margin-bottom: 1rem;">
+				<div style="position:relative; height:2rem; background-color: lightgrey">
+					<div style="position:absolute;height:2rem;background-color: var(--bright-color); width: <?= intval(($bytesTransfered/$totalBytes) * 100) ?>%;"></div>
+					<div style="position:absolute;z-index:1; display:flex;width:100%;height:100%;justify-content:center;align-items:center;">
+						<div><?= $bytesTransfered ?>/<?= $totalBytes ?> Bytes</div>
+					</div>
+				</div>
+			</div>
+			<button style="margin: auto;" class="button" type="submit">Add <?= count($transfer_queue)?> files to Transfer Queue</button>
+		</form>
+		</div>
+	<?php endif ?>	
 	</body>
 </html>
