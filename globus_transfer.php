@@ -161,7 +161,7 @@ $transfer_queue = [];
 				<div style="position:relative; height:2rem; background-color: lightgrey">
 					<div style="position:absolute;height:2rem;background-color: var(--bright-color); width: <?= intval(($bytesTransfered/$totalBytes) * 100) ?>%;"></div>
 					<div style="position:absolute;z-index:1; display:flex;width:100%;height:100%;justify-content:center;align-items:center;">
-						<div><?= $bytesTransfered ?>/<?= $totalBytes ?> Bytes</div>
+						<div><?= ($bytesTransfered / (1024 * 1024 * 1024) ) ?>/<?= $totalBytes / (1024 * 1024 * 1024)?> GB</div>
 					</div>
 				</div>
 			</div>
