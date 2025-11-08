@@ -143,7 +143,7 @@ $transfer_queue = [];
 
 		if($_POST['queue']) {
 			$submission_id = get_submission_id();
-			$response = transfer_files($BIOKIC, $KU, $submission_id, $transfer_queue[0]);
+			$response = transfer_files($BIOKIC, $KU, $submission_id, [$transfer_queue[0]]);
 			var_dump($response, $transfer_queue[0]);
 		}
 		?>
