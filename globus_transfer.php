@@ -40,6 +40,24 @@ function get_submission_id() {
 	}
 }
 
+function file_to_transfers(array|object $files) {
+	if(!is_array($files)) {
+		$files = [ $files ];
+	}
+
+	$convertedFiles = [];
+
+	foreach($files as $file) {
+		$convertedFiles[] = [
+			'DATA_TYPE' => 'transfer_item',
+			'source_path' => $file->name,
+			'destination_path' => $file->name,
+		];
+	}
+
+	return $convertedFiles;
+}
+
 function list_files($collection_id, array $params =	[]) {
 	$url = '/operation/endpoint/' . $collection_id . '/ls';
 
@@ -79,10 +97,6 @@ function transfer_api($url, $options= []) {
 	return $response;
 }
 
-// TODO (Logan) hook this up to unique media url database
-$files = [];
-$transfer_queue = [];
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -107,20 +121,14 @@ $transfer_queue = [];
 			<button style="margin: auto;" class="button" type="submit">Globus Login Required</button>
 		</form>
 		</div>
-	<?php elseif(count($files) > 0): ?>
-		<?php
-		$submission_id = get_submission_id();
-		$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
-
-		header('Content-Type: application/json');
-		echo $response;
-		?>
 	<?php else: ?>
 		<?php
 		$src_files = json_decode(list_files($BIOKIC, ['path' => $SRC_PATH, 'filter' => 'name:~*.tar']));
 		$dest_files = json_decode(list_files($KU, ['path' => $DEST_PATH, 'filter' => 'name:~*.tar']));
 
 		$already_transfered = [];
+		$transfer_queue = [];
+
 		$bytesTransfered = 0;
 
 		$totalFileCount = count($src_files->DATA);
@@ -143,8 +151,9 @@ $transfer_queue = [];
 
 		if($_POST['queue']) {
 			$submission_id = get_submission_id();
-			$response = transfer_files($BIOKIC, $KU, $submission_id, [$transfer_queue[0]]);
-			var_dump($response, $transfer_queue[0]);
+			$files = file_to_transfers($transfer_queue[0]);
+			$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
+			var_dump($response, $files);
 		}
 		?>
 
