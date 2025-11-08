@@ -149,7 +149,7 @@ $transfer_queue = [];
 		?>
 
 		<div style="display:flex; justify-content: center; align-items:center; height:100vh;">
-		<form action="<?= $GLOBALS['CLIENT_ROOT'] . '/globus_transfer.php' ?>">
+		<form method="POST" action="<?= $GLOBALS['CLIENT_ROOT'] . '/globus_transfer.php' ?>">
 			<h2>Globus Media Transfer Tool</h2>
 
 			<h3>Files Transfered</h3>
