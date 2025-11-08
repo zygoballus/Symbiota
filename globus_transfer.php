@@ -153,7 +153,7 @@ function transfer_api($url, $options= []) {
 
 		if($_POST['queue']) {
 			$submission_id = get_submission_id();
-			$files = file_to_transfers($transfer_queue[0]);
+			$files = file_to_transfers(array_slice($transfer_queue, 0, 10));
 			$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
 			var_dump($response, $files);
 		}
