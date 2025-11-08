@@ -41,6 +41,8 @@ function get_submission_id() {
 }
 
 function file_to_transfers(array|object $files) {
+	global $DEST_PATH, $SRC_PATH;
+
 	if(!is_array($files)) {
 		$files = [ $files ];
 	}
@@ -50,8 +52,8 @@ function file_to_transfers(array|object $files) {
 	foreach($files as $file) {
 		$convertedFiles[] = [
 			'DATA_TYPE' => 'transfer_item',
-			'source_path' => $file->name,
-			'destination_path' => $file->name,
+			'source_path' => $SRC_PATH . '/' . $file->name,
+			'destination_path' => $DEST_PATH . '/' . $file->name,
 		];
 	}
 
