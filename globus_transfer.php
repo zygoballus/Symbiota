@@ -152,10 +152,12 @@ function transfer_api($url, $options= []) {
 		$transferedCount = count($already_transfered);
 
 		if($_POST['queue']) {
-			$submission_id = get_submission_id();
-			$files = file_to_transfers(array_slice($transfer_queue, 0, 10));
-			$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
-			var_dump($response, $files);
+			for($i=0; $i < 2; $i++) {
+				$submission_id = get_submission_id();
+				$files = file_to_transfers(array_slice($transfer_queue, $i * 10, ($i + 1) * 10));
+				$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
+				var_dump($response, $files);
+			}
 		}
 		?>
 
