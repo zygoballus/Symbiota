@@ -52,8 +52,8 @@ function file_to_transfers(array|object $files) {
 	foreach($files as $file) {
 		$convertedFiles[] = [
 			'DATA_TYPE' => 'transfer_item',
-			'source_path' => $SRC_PATH . '/' . $file->name,
-			'destination_path' => $DEST_PATH . '/' . $file->name,
+			'source_path' => $SRC_PATH . $file->name,
+			'destination_path' => $DEST_PATH . $file->name,
 		];
 	}
 
