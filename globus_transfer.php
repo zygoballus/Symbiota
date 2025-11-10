@@ -151,15 +151,14 @@ function transfer_api($url, $options= []) {
 
 		$transferedCount = count($already_transfered);
 
+		$batchCount = 0;
 		if($_POST['queue']) {
-			$batchCount = 0;
 			for($i=0; $i < 10; $i++) {
 				$submission_id = get_submission_id();
 				$files = file_to_transfers(array_slice($transfer_queue, $i * 10, ($i + 1) * 10));
 				$response = transfer_files($BIOKIC, $KU, $submission_id, $files);
 				$batchCount++;
 			}
-			echo '<div style="margin-bottom:1rem;">' . $batchCount * 10 . ' files queued for transfer</div>';
 		}
 		?>
 
@@ -185,6 +184,13 @@ function transfer_api($url, $options= []) {
 						<div><?= number_format($bytesTransfered / (1024 * 1024 * 1024),2, '.', '') ?>/<?= number_format($totalBytes / (1024 * 1024 * 1024), 2, '.', '')?> GB</div>
 					</div>
 				</div>
+			</div>
+			<?php if($batchCount > 0): ?>
+			<div style="margin-bottom:1rem;">
+				<?= $batchCount * 10 . ' files queued for transfer' ?>
+			</div>
+			<?php endif ?>
+			<div>
 			</div>
 			<input type="hidden" name="queue" value="1"/>
 				<button style="margin: auto;" class="button" type="submit">
